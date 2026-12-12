@@ -1,0 +1,34 @@
+// Root project: shared build settings only. No code lives here; each module has its own build.gradle.
+plugins {
+	// Declare plugin versions once; modules apply them without repeating the version.
+	id 'org.springframework.boot' version '4.0.0' apply false
+	id 'io.spring.dependency-management' version '1.1.7' apply false
+}
+
+description = 'spring-ai: an engineering assistant for a team. Answers questions from internal docs (RAG), ' +
+		'remembers conversations, looks up tickets and service health (tools), exposes and consumes MCP servers, ' +
+		'reads screenshots and audio, routes between models with caching and cost control, runs incident-triage ' +
+		'agents, and is guarded, traced, evaluated and secured. Built with Spring AI.'
+
+allprojects {
+	group = 'com.ronit'
+	version = '0.0.1-SNAPSHOT'
+}
+
+subprojects {
+	apply plugin: 'java'
+
+	java {
+		toolchain {
+			languageVersion = JavaLanguageVersion.of(25)
+		}
+	}
+
+	repositories {
+		mavenCentral()
+	}
+
+	tasks.withType(Test).configureEach {
+		useJUnitPlatform()
+	}
+}

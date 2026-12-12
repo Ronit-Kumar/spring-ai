@@ -1,13 +1,13 @@
-package com.example.springaidemo;
+package com.ronit.springai;
 
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 
 @SpringBootApplication
-public class SpringAiDemoApplication {
+public class SpringAiApplication {
 
 	public static void main(String[] args) {
-		SpringApplication.run(SpringAiDemoApplication.class, args);
+		SpringApplication.run(SpringAiApplication.class, args);
 	}
 
 }

@@ -1,6 +1,6 @@
-# DevDesk — learning project
+# spring-ai — learning project
 
-Spring AI course project. Source of truth for the curriculum: `docs/course.md`.
+Spring AI course project. Source of truth for the curriculum: `docs/COURSE.md`.
 Stack: Java 21+, Spring Boot 4.x, Spring AI 2.0.x, Gradle, Docker.
 Models: OpenAI by default. Local models (Docker Model Runner or native Ollama) only on days where a concept needs them.
 Modules and infra are created only on the day that first needs them, never earlier.
@@ -27,7 +27,7 @@ Day 1
 
 ### 1. Planning (before any code is touched)
 When I say "plan Day N":
-1. Read the Day N section of `docs/course.md` and look at the current repo state.
+1. Read the Day N section of `docs/COURSE.md` and look at the current repo state.
 2. Wait for my plan input. Analyse it, then discuss open questions with me.
 3. Break the plan into small sequential tasks and show them to me in the chat as a table
    (task, owner). Do not create the plan file yet.
