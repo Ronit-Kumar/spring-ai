@@ -1,6 +1,6 @@
 # Spring AI Project Course — build "spring-ai" (v5)
 
-A hand-held, beginner-first course. One project grows lesson by lesson. Every lesson = **learn the concept → build it into spring-ai → break it → checkpoint**.
+A hand-held, beginner-first course. One project grows lesson by lesson. Every lesson = **learn the concept → build it into spring-ai → break it → done when**.
 
 - **39 core sessions + 1 optional**, ~1–1.5 hrs each. Sessions marked ★ are heavy (~2 hrs); split across two days if needed.
 - **Stack:** Java 21+, Spring Boot 4.x, **Spring AI 2.0.x** (the baseline for everything), **Gradle**, Docker
@@ -51,17 +51,15 @@ An engineering assistant for a team. It:
 | M5 | 34 | Working, reliable incident-triage agent |
 | M6 | 39 | Observable, tested, secured, deployable capstone |
 
-Each milestone ends with a **design review**: you defend your architecture against my questions (as an interviewer/architect would), and you write **one ADR** (architecture decision record) for the biggest decision of that milestone (e.g. chunking strategy, router design).
+Each milestone ends with **one ADR** (architecture decision record) for the biggest decision of that milestone (e.g. chunking strategy, router design).
 
 ## How every session runs
 
 1. **Concept (10–15 min):** plain-words explanation + analogy + the problem it solves
-2. **Predict:** 2 short questions before we code ("what do you expect this to return?")
-3. **Build:** step by step; you type, I review and explain each line
-4. **Break it:** one deliberate failure to debug (bad prompt, empty retrieval, tool error…)
-5. **Spot the bug:** I give you a short, subtly flawed snippet; you review it like a code reviewer
-6. **Checkpoint:** "done when" criteria + 3 recall questions
-7. **Notes:** I propose the notes content, you confirm, then I write the `.md` for Obsidian
+2. **Build:** step by step; you type, I review and explain each line
+3. **Break it:** one deliberate failure to debug (bad prompt, empty retrieval, tool error…)
+4. **Done when:** check the day's pass criteria
+5. **Notes:** I propose the notes content, you confirm, then I write the `.md` for Obsidian
 
 **Observability thread:** tracing and metrics are switched on at Day 5. From then on, every build ends with one look at the trace/metrics ("what did this request actually do, and what did it cost?"). Module 10 goes deep.
 
@@ -557,4 +555,4 @@ GraphRAG, A2A/agent interoperability, a real frontend, Kubernetes at scale, long
 ## Session log
 | Day | Date | Done | Notes |
 |-----|------|------|-------|
-| 1 | | ☐ | |
+| 1 | 2026-12-12 | ✔ | Multi-module skeleton (Boot 4.0.0, Spring AI 2.0.3, Java 25); OpenAI key via env var; curl returned text |

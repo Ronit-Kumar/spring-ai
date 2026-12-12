@@ -38,3 +38,6 @@ out/
 
 ### macOS ###
 .DS_Store
+
+### Local day plans (tracking only, never committed) ###
+docs/plans/
