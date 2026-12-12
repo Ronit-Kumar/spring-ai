@@ -1,19 +1,19 @@
-# Spring AI Project Course — build "DevDesk" (v5)
+# Spring AI Project Course — build "spring-ai" (v5)
 
-A hand-held, beginner-first course. One project grows lesson by lesson. Every lesson = **learn the concept → build it into DevDesk → break it → checkpoint**.
+A hand-held, beginner-first course. One project grows lesson by lesson. Every lesson = **learn the concept → build it into spring-ai → break it → checkpoint**.
 
 - **39 core sessions + 1 optional**, ~1–1.5 hrs each. Sessions marked ★ are heavy (~2 hrs); split across two days if needed.
 - **Stack:** Java 21+, Spring Boot 4.x, **Spring AI 2.0.x** (the baseline for everything), **Gradle**, Docker
 - **Models:** OpenAI is the default for the whole course. Local models (Docker Model Runner or native Ollama) are set up only on the days where a concept needs them (embedding comparison on Day 7, local vs hosted and routing on Days 26-27), so the machine is never strained by default.
 - **Infra via Docker Compose, added only when a day needs it:** Prometheus + Grafana (metrics) and Zipkin (traces) on Day 5; Postgres on Day 6 (the pgvector image, so Day 8 needs no change). The local model runtime, when first needed on Day 7, is not in Compose: it runs on the host (Docker Model Runner, or Ollama installed natively), because on a Mac a containerized Ollama loses GPU acceleration.
-- **Modules added when first needed:** Day 1 is a single `devdesk-app` module; `devdesk-eval` arrives on Day 16, `devdesk-mcp-tools` on Day 22.
+- **Modules added when first needed:** Day 1 is a single `spring-ai-app` module; `spring-ai-eval` arrives on Day 16, `spring-ai-mcp-tools` on Day 22.
 - **Done when** is the day's pass criterion. **Break it** appears only where a deliberate failure teaches something. Who does which task (developer or agent) is decided in the daily plan, which you and the agent write together.
 
 > Most online tutorials target Spring AI 1.x. 2.x moved to Spring Boot 4, Jackson 3 and vendor SDKs, so package names, properties and starters can differ. Class names below are the ones I know from 1.x. Each session we verify against the **2.0** reference docs before coding. Anything that exists only in 2.1 is marked **(2.1)** and is read-only context, not part of the build.
 
 ---
 
-## The project: DevDesk
+## The project: spring-ai
 
 An engineering assistant for a team. It:
 
@@ -27,18 +27,18 @@ An engineering assistant for a team. It:
 8. Is protected by **guardrails**, traced, measured, evaluated, and secured
 
 ```
- Client ──► DevDesk API (Spring Boot)
+ Client ──► spring-ai API (Spring Boot)
               │  ChatClient + Advisors: logging · PII · guardrails · semantic cache · memory · RAG
               ├─► Model Router ─► OpenAI (default) / local model (where a concept needs it)   (fallback, budgets)
               ├─► VectorStore (PGVector) ◄── Ingestion pipeline (hash-diff, versioned index)
-              ├─► Tools (tickets, health) ── also served via ──► devdesk-mcp-tools (MCP server)
+              ├─► Tools (tickets, health) ── also served via ──► spring-ai-mcp-tools (MCP server)
               ├─► MCP client ─► external MCP servers
               └─► Agent workflows (chain / route / parallel / orchestrator / evaluator / agentic RAG)
-         Eval harness (devdesk-eval) · Prompt registry
+         Eval harness (spring-ai-eval) · Prompt registry
          Micrometer + OpenTelemetry ─► Grafana / Zipkin
 ```
 
-**Final repo layout:** `devdesk-app`, `devdesk-mcp-tools`, `devdesk-eval`, `docs/adr/`, `infra/docker-compose.yml`. It grows day by day; nothing is created before the day that needs it. Tag a commit at the end of every session: `day-01` … `day-39`.
+**Final repo layout:** `spring-ai-app`, `spring-ai-mcp-tools`, `spring-ai-eval`, `docs/adr/`, `infra/docker-compose.yml`. It grows day by day; nothing is created before the day that needs it. Tag a commit at the end of every session: `day-01` … `day-39`.
 
 ## Milestones
 
@@ -70,7 +70,7 @@ Each milestone ends with a **design review**: you defend your architecture again
 | Micro-lesson | Day | Skill | Lab |
 |---|---|---|---|
 | P1 | 2 | What a prompt is; anatomy (task, context, constraints, format); specific beats vague | Three versions of one prompt; compare output and token usage |
-| P2 | 3 | System vs user prompts; role, rules, tone, scope; delimiters between instructions and data | DevDesk system prompt v1 → v2 |
+| P2 | 3 | System vs user prompts; role, rules, tone, scope; delimiters between instructions and data | spring-ai system prompt v1 → v2 |
 | P3 | 4 | Controlling output format; zero/one/few-shot examples; "unknown" handling | Classify 20 tickets with 0 vs 3 examples; compare accuracy |
 | P4 | 6 | Prompting across turns; instruction drift in long chats | Induce drift, fix it with prompt placement and reminders |
 | P5 | 12 | Grounding prompts for RAG: use-only-context, citations, "I don't know" | 5 unanswerable questions across 3 prompt variants; count hallucinations |
@@ -111,7 +111,7 @@ Each milestone ends with a **design review**: you defend your architecture again
 - 0.2 Mental model: a model call is a stateless HTTP request; memory, knowledge and actions are things *we* add
 - 0.3 Where LLM fundamentals (tokens, embeddings, attention) plug in; applied only as needed, not re-taught
 
-**Build:** single-module Gradle project (`devdesk-app`), Boot 4 app, OpenAI API key and a spending limit set on your OpenAI account, secrets via env vars (never in git).
+**Build:** single-module Gradle project (`spring-ai-app`), Boot 4 app, OpenAI API key and a spending limit set on your OpenAI account, secrets via env vars (never in git).
 **Done when:** app boots; a `curl` to the OpenAI API with your key returns text; the key is externalized and not in git.
 
 ---
@@ -137,7 +137,7 @@ Each milestone ends with a **design review**: you defend your architecture again
 - 1.8 Streaming: `Flux<String>`, SSE, UX and timeout implications
 - 🧠 **P2 — System vs user prompts:** what belongs where; role, rules, tone, scope and refusal behavior; using delimiters (tags/quotes) to separate instructions from data
 
-**Build:** DevDesk system prompt in `resources/prompts/`, `GET /ask/stream` via SSE, tiny HTML page showing tokens arrive.
+**Build:** spring-ai system prompt in `resources/prompts/`, `GET /ask/stream` via SSE, tiny HTML page showing tokens arrive.
 **Done when:** editing the prompt file changes behavior without touching code.
 
 ## Day 4 — Structured output
@@ -285,7 +285,7 @@ Each milestone ends with a **design review**: you defend your architecture again
 - 4.27 LLM-as-judge: `RelevancyEvaluator`, `FactCheckingEvaluator`; judge bias, cost
 - 4.28 Building the dataset: hand-written + synthetic Q/A generated from chunks (and why synthetic needs review)
 
-**Build:** `devdesk-eval` with 25+ Q/A pairs, a test that fails if hit rate/faithfulness drops below threshold.
+**Build:** `spring-ai-eval` with 25+ Q/A pairs, a test that fails if hit rate/faithfulness drops below threshold.
 **Done when:** a deliberately bad chunking change turns the eval red.
 
 ## Day 17 ★ — Prompt versioning, evaluators and optimization  → **Milestone 2**
@@ -347,7 +347,7 @@ Each milestone ends with a **design review**: you defend your architecture again
 - 6.3 Transports: stdio vs streamable HTTP; capability negotiation
 - 6.4 Spring AI MCP client starter; MCP Inspector
 
-**Build:** connect DevDesk to an existing MCP server (e.g. filesystem); model uses its tools.
+**Build:** connect spring-ai to an existing MCP server (e.g. filesystem); model uses its tools.
 **Done when:** you can read the raw MCP messages in Inspector.
 
 ## Day 22 — Build your own MCP server
@@ -356,17 +356,17 @@ Each milestone ends with a **design review**: you defend your architecture again
 - 6.6 Annotation-driven tools/resources/prompts
 - 6.7 Schema quality: names, descriptions, parameter docs decide whether models use tools well
 
-**Build:** `devdesk-mcp-tools` exposing ticket + health tools, one resource (runbook index), one prompt.
+**Build:** `spring-ai-mcp-tools` exposing ticket + health tools, one resource (runbook index), one prompt.
 **Done when:** Inspector lists and executes all of them.
 
 ## Day 23 — Wire it together and secure it  → **Milestone 3**
 **Learn**
-- 6.8 Consume your own server from DevDesk and from a desktop AI client/IDE
+- 6.8 Consume your own server from spring-ai and from a desktop AI client/IDE
 - 6.9 Auth: API key / OAuth 2.0 on MCP endpoints; tool allow-listing
 - 6.10 Observing MCP calls (spans/metrics)
 
-**Build:** DevDesk calls its tools via MCP instead of in-process; unauthenticated calls rejected.
-**Done when:** the same tool works from DevDesk and from an external MCP client.
+**Build:** spring-ai calls its tools via MCP instead of in-process; unauthenticated calls rejected.
+**Done when:** the same tool works from spring-ai and from an external MCP client.
 
 ---
 
@@ -529,7 +529,7 @@ Each milestone ends with a **design review**: you defend your architecture again
 - 11.5 Integration tests with Testcontainers (PGVector)
 - 11.6 Evals in CI: thresholds, flakiness, cost control
 
-**Build:** test pyramid for DevDesk + eval gate in the pipeline.
+**Build:** test pyramid for spring-ai + eval gate in the pipeline.
 **Done when:** unit tests run without a real model, integration tests run against a real PGVector container, and a regression on the eval set fails the build.
 
 ## Day 39 — Production readiness and capstone  → **Milestone 6**
@@ -540,7 +540,7 @@ Each milestone ends with a **design review**: you defend your architecture again
 - 11.10 Deployment: container image, config, health checks
 
 **Build:** load test (k6 or similar), final hardening, README with architecture + runbook, 10-minute demo script.
-**Done when:** a stranger can run DevDesk from the README and you can explain every box in the architecture diagram.
+**Done when:** a stranger can run spring-ai from the README and you can explain every box in the architecture diagram.
 
 ---
 

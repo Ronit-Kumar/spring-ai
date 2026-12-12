@@ -1,1 +1,3 @@
 rootProject.name = 'spring-ai'
+
+include 'spring-ai-app'

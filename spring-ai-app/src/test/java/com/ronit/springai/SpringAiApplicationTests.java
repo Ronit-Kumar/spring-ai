@@ -1,10 +1,10 @@
-package com.example.springaidemo;
+package com.ronit.springai;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
 
 @SpringBootTest
-class SpringAiDemoApplicationTests {
+class SpringAiApplicationTests {
 
 	@Test
 	void contextLoads() {
