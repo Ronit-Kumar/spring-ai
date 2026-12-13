@@ -1,0 +1,11 @@
+spring:
+  application:
+    name: spring-ai-app
+  ai:
+    openai:
+      # Read from the OPENAI_API_KEY env var. Never put a real key in this file.
+      api-key: ${OPENAI_API_KEY}
+      # The default model is set in code (ChatClientConfig -> defaultOptions).
+      # The same default could be set here instead:
+      # chat:
+      #   model: gpt-4.1-mini

@@ -556,3 +556,4 @@ GraphRAG, A2A/agent interoperability, a real frontend, Kubernetes at scale, long
 | Day | Date | Done | Notes |
 |-----|------|------|-------|
 | 1 | 2026-12-12 | ✔ | Multi-module skeleton (Boot 4.0.0, Spring AI 2.0.3, Java 25); OpenAI key via env var; curl returned text |
+| 2 | 2026-12-13 | ✔ | `GET /ask` via ChatClient (gpt-4.1-mini default, per-call temperature, Spring-only system prompt, usage logged); prompt in `prompts/system.st` with custom `<>` renderer; `GET /explain` structured output with schema validation |
