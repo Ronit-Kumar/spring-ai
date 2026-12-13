@@ -11,13 +11,14 @@ Concepts are taught in Claude chat. This CLI is for building. Do not re-teach th
 Always explain what you write or review.
 
 ## Current day
-Day 2
+Day 3
 
 ## Rules that always apply
 - Never put secrets in git. API keys come from env vars.
 - Work only on the current day. No work on later days, no maps of later days.
 - Define any jargon term before using it. Keep explanations short, with a tiny example first.
 - Walk through any config or code you write line by line.
+- No unit or integration tests for now. Do not write any; verify by building, running the app and calling it.
 
 ## Daily workflow
 
