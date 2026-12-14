@@ -557,3 +557,5 @@ GraphRAG, A2A/agent interoperability, a real frontend, Kubernetes at scale, long
 |-----|------|------|-------|
 | 1 | 2026-12-12 | ✔ | Multi-module skeleton (Boot 4.0.0, Spring AI 2.0.3, Java 25); OpenAI key via env var; curl returned text |
 | 2 | 2026-12-13 | ✔ | `GET /ask` via ChatClient (gpt-4.1-mini default, per-call temperature, Spring-only system prompt, usage logged); prompt in `prompts/system.st` with custom `<>` renderer; `GET /explain` structured output with schema validation |
+| 3 | — | skipped | Skipped by choice |
+| 4 | 2026-12-14 | ✔ | `POST /triage` → `TicketTriage` (enums with UNKNOWN/UNASSIGNED, few-shot prompt, `### TICKET` delimiters, own ChatClient at temperature 0); invalid model output → 422 ProblemDetail (also `/explain`); real run 13/20 valid, rest not run to save API cost |

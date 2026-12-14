@@ -11,7 +11,7 @@ Concepts are taught in Claude chat. This CLI is for building. Do not re-teach th
 Always explain what you write or review.
 
 ## Current day
-Day 3
+Day 5
 
 ## Rules that always apply
 - Never put secrets in git. API keys come from env vars.
