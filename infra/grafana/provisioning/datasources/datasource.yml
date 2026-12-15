@@ -1,0 +1,10 @@
+# Grafana reads this folder at startup and creates the datasource, so nothing is clicked in by hand.
+apiVersion: 1
+
+datasources:
+  - name: Prometheus
+    type: prometheus
+    access: proxy                  # the Grafana server queries Prometheus (not your browser)
+    url: http://prometheus:9090    # Compose service name: containers reach each other by service name
+    isDefault: true                # new panels use this datasource
+    editable: false                # managed by this file; changes in the UI are not allowed

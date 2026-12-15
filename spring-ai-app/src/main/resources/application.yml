@@ -9,3 +9,30 @@ spring:
       # The same default could be set here instead:
       # chat:
       #   model: gpt-4.1-mini
+
+management:
+  endpoints:
+    web:
+      exposure:
+        # health: is the app up. prometheus: metrics in Prometheus text format, scraped by Prometheus.
+        include: health,prometheus
+  tracing:
+    sampling:
+      # Fraction of requests that are traced. Default 0.1 (1 in 10); 1.0 traces every request (fine locally).
+      probability: 1.0
+  opentelemetry:
+    tracing:
+      export:
+        otlp:
+          # Where spans are sent: Jaeger's OTLP-over-HTTP receiver. No default, so tracing export needs this.
+          endpoint: http://localhost:4318/v1/traces
+  otlp:
+    metrics:
+      export:
+        # The OpenTelemetry starter also pushes metrics over OTLP by default. Metrics go to Prometheus instead.
+        enabled: false
+
+logging:
+  level:
+    # SimpleLoggerAdvisor logs its request/response lines at DEBUG.
+    org.springframework.ai.chat.client.advisor: DEBUG

@@ -1,0 +1,10 @@
+# Prometheus scrape config (mounted into the container by docker-compose.yml).
+
+global:
+  scrape_interval: 5s        # how often every target is read (default 1m; short so local tests show up fast)
+
+scrape_configs:
+  - job_name: spring-ai-app                   # becomes the label job="spring-ai-app" on every series
+    metrics_path: /actuator/prometheus        # default would be /metrics
+    static_configs:
+      - targets: ["host.docker.internal:8080"]   # the app on the host (IntelliJ), seen from inside the container

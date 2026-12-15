@@ -5,7 +5,7 @@ A hand-held, beginner-first course. One project grows lesson by lesson. Every le
 - **39 core sessions + 1 optional**, ~1–1.5 hrs each. Sessions marked ★ are heavy (~2 hrs); split across two days if needed.
 - **Stack:** Java 21+, Spring Boot 4.x, **Spring AI 2.0.x** (the baseline for everything), **Gradle**, Docker
 - **Models:** OpenAI is the default for the whole course. Local models (Docker Model Runner or native Ollama) are set up only on the days where a concept needs them (embedding comparison on Day 7, local vs hosted and routing on Days 26-27), so the machine is never strained by default.
-- **Infra via Docker Compose, added only when a day needs it:** Prometheus + Grafana (metrics) and Zipkin (traces) on Day 5; Postgres on Day 6 (the pgvector image, so Day 8 needs no change). The local model runtime, when first needed on Day 7, is not in Compose: it runs on the host (Docker Model Runner, or Ollama installed natively), because on a Mac a containerized Ollama loses GPU acceleration.
+- **Infra via Docker Compose, added only when a day needs it:** Prometheus + Grafana (metrics) and Jaeger (traces, received over OTLP) on Day 5; Postgres on Day 6 (plain image); switched to the pgvector image on Day 8, when vectors are first stored. The local model runtime, when first needed on Day 7, is not in Compose: it runs on the host (Docker Model Runner, or Ollama installed natively), because on a Mac a containerized Ollama loses GPU acceleration.
 - **Modules added when first needed:** Day 1 is a single `spring-ai-app` module; `spring-ai-eval` arrives on Day 16, `spring-ai-mcp-tools` on Day 22.
 - **Done when** is the day's pass criterion. **Break it** appears only where a deliberate failure teaches something. Who does which task (developer or agent) is decided in the daily plan, which you and the agent write together.
 
@@ -35,7 +35,7 @@ An engineering assistant for a team. It:
               ├─► MCP client ─► external MCP servers
               └─► Agent workflows (chain / route / parallel / orchestrator / evaluator / agentic RAG)
          Eval harness (spring-ai-eval) · Prompt registry
-         Micrometer + OpenTelemetry ─► Grafana / Zipkin
+         Micrometer + OpenTelemetry ─► Prometheus / Grafana / Jaeger
 ```
 
 **Final repo layout:** `spring-ai-app`, `spring-ai-mcp-tools`, `spring-ai-eval`, `docs/adr/`, `infra/docker-compose.yml`. It grows day by day; nothing is created before the day that needs it. Tag a commit at the end of every session: `day-01` … `day-39`.
@@ -137,6 +137,7 @@ Each milestone ends with **one ADR** (architecture decision record) for the bigg
 
 **Build:** spring-ai system prompt in `resources/prompts/`, `GET /ask/stream` via SSE, tiny HTML page showing tokens arrive.
 **Done when:** editing the prompt file changes behavior without touching code.
+**Status:** skipped. The prompt-file part was already done on Day 2 (`prompts/system.st` with a `<username>` variable and a custom `<>` renderer); delimiters were used on Day 4. Streaming (`/ask/stream`, SSE, HTML page) was not done.
 
 ## Day 4 — Structured output
 **Learn**
@@ -158,8 +159,9 @@ Each milestone ends with **one ADR** (architecture decision record) for the bigg
 - 2.2 Built-in `SimpleLoggerAdvisor`; writing a custom advisor
 - 2.3 Actuator + Micrometer + OpenTelemetry: what Spring AI already emits
 
-**Build:** `LatencyAdvisor`, `PiiRedactionAdvisor` (mask emails/phones before the model sees them); export metrics to Prometheus and traces to Zipkin. Prometheus, Grafana and Zipkin are added to `infra/docker-compose.yml`.
-**Done when:** advisor order visibly changes behavior; you can see one chat call as a trace.
+**Build:** a support chat (`supportChatClient`, `SupportService`, `POST /support`) with `SimpleLoggerAdvisor` and a custom `PiiRedactionAdvisor` (mask emails/phones before the model sees them); export metrics to Prometheus and traces over OTLP (OpenTelemetry) to Jaeger. Prometheus, Grafana and Jaeger are added to `infra/docker-compose.yml`.
+**Done when:** advisor order visibly changes behavior (logger before redaction logs the raw email, after it logs `[EMAIL]`); you can see one chat call as a trace in Jaeger.
+**Changed:** `LatencyAdvisor` dropped (only the PII advisor is built); Jaeger + OpenTelemetry instead of Zipkin, so the app speaks the vendor-neutral OTLP protocol.
 
 ## Day 6 — Chat memory  → **Milestone 1**
 **Learn**
@@ -170,7 +172,7 @@ Each milestone ends with **one ADR** (architecture decision record) for the bigg
   - **(2.1)** Session Memory (`SessionAdvisors`, compaction triggers/strategies, `ChatModelSummarizer`) replaces `ChatMemory` in 2.1, which deprecates the classes above. Read-only comparison: it shows a production version of the advisor you write by hand.
 - 🧠 **P4 — Prompting across turns:** how history shapes behavior; instruction drift in long conversations; fixes (prompt placement, reminders, summaries)
 
-**Build:** add Postgres (pgvector image) to `docker-compose.yml`; `POST /chat/{conversationId}` with Postgres-backed memory; restart and the conversation continues; summarize old turns when history exceeds a token budget.
+**Build:** add Postgres (plain image) to `docker-compose.yml`; `POST /chat/{conversationId}` with Postgres-backed memory; restart and the conversation continues; summarize old turns when history exceeds a token budget.
 **Done when:** two conversation IDs never leak into each other.
 
 ---
@@ -193,7 +195,7 @@ Each milestone ends with **one ADR** (architecture decision record) for the bigg
 - 3.5 Schema initialization, distance type
 - 3.6 Metadata and filter expressions (team, doc type, access level)
 
-**Build:** store 50 sample chunks with metadata; filtered semantic search endpoint.
+**Build:** switch the Postgres image in `docker-compose.yml` to pgvector (same Postgres major version) and enable the extension; store 50 sample chunks with metadata; filtered semantic search endpoint.
 **Done when:** a query filtered by `team=payments` never returns other teams' chunks.
 
 ## Day 9 ★ — Vector search internals (how the algorithms work)
@@ -559,3 +561,4 @@ GraphRAG, A2A/agent interoperability, a real frontend, Kubernetes at scale, long
 | 2 | 2026-12-13 | ✔ | `GET /ask` via ChatClient (gpt-4.1-mini default, per-call temperature, Spring-only system prompt, usage logged); prompt in `prompts/system.st` with custom `<>` renderer; `GET /explain` structured output with schema validation |
 | 3 | — | skipped | Skipped by choice |
 | 4 | 2026-12-14 | ✔ | `POST /triage` → `TicketTriage` (enums with UNKNOWN/UNASSIGNED, few-shot prompt, `### TICKET` delimiters, own ChatClient at temperature 0); invalid model output → 422 ProblemDetail (also `/explain`); real run 13/20 valid, rest not run to save API cost |
+| 5 | 2026-12-14 | ✔ | `POST /support` with its own `supportChatClient`; `SimpleLoggerAdvisor` + custom `PiiRedactionAdvisor` (emails/phones → `[EMAIL]`/`[PHONE]` in the user message, order -100); order B logs the raw email, order A the masked one; traces over OTLP to Jaeger, metrics on `/actuator/prometheus` → Prometheus/Grafana (Docker Compose) |
