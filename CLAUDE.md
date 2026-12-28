@@ -11,7 +11,13 @@ Concepts are taught in Claude chat. This CLI is for building. Do not re-teach th
 Always explain what you write or review.
 
 ## Current day
-Day 6
+Day 7
+
+## Open TODOs
+- Day 6 real-model check (deferred, needs my OpenAI key and Docker Model Runner with `ai/llama3.2`):
+  name remembered across turns; two emails never see each other's history; conversation continues
+  after a restart; one compaction (summary row in history, facts kept over a second one); Jaeger trace
+  of a compaction turn. Remove this item once done.
 
 ## Rules that always apply
 - Never put secrets in git. API keys come from env vars.

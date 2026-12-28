@@ -175,6 +175,16 @@ Each milestone ends with **one ADR** (architecture decision record) for the bigg
 **Build:** add Postgres (plain image) to `docker-compose.yml`; `POST /chat/{conversationId}` with Postgres-backed memory; restart and the conversation continues; summarize old turns when history exceeds a token budget.
 **Done when:** two conversation IDs never leak into each other.
 
+**As built (deviations):**
+- Endpoint is `POST /memory-chat` with the email as the conversation ID (`GET`/`DELETE /memory-chat/history?email=`).
+- Compaction is a hand-written `CompactionChatMemory` + `CompactionMessageChatMemoryAdvisor`, triggered by a
+  message count (20 / 16 / 10), not a token budget.
+- The first local model moved here from Day 7: Docker Model Runner with `ai/llama3.2` writes the summaries,
+  with OpenAI as fallback.
+- Postgres uses the `pgvector/pgvector` image, not the plain one; the RAG and pgvector dependencies were
+  added early (`spring-ai-rag`, `spring-ai-vector-store-advisor`, `spring-ai-starter-vector-store-pgvector`).
+- The real-model check of "Done when" was deferred (see `CLAUDE.md`, Open TODOs).
+
 ---
 
 # Module 3 — Embeddings and vector search (Days 7–9)
@@ -183,6 +193,7 @@ Each milestone ends with **one ADR** (architecture decision record) for the bigg
 **Learn**
 - 3.1 `EmbeddingModel`; dimensions; hosted (OpenAI) vs local embedding models: cost, quality, dimensions
   - First local model of the course: set up the runtime on the host (Docker Model Runner or native Ollama) and pull one small embedding model
+    *(Docker Model Runner was already set up on Day 6 for summaries: here only the embedding model is new.)*
 - 3.2 Similarity: cosine vs dot product vs L2; dimension must match the index
 - 3.3 What embeddings are bad at (exact IDs, numbers, negation)
 
