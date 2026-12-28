@@ -1,6 +1,7 @@
-# Local observability stack for spring-ai-app (Day 5).
+# Local infra for spring-ai-app: observability (Day 5) and Postgres (Day 6).
 # The app itself runs on the host (IntelliJ), not in Compose.
-# Start: cd infra && docker compose up -d     Stop: docker compose down
+# Start all: cd infra && docker compose up -d     Only some: docker compose up -d postgres jaeger
+# Stop: docker compose down   (keeps the postgres-data volume; add -v to delete stored data too)
 
 services:
 
@@ -35,3 +36,22 @@ services:
       - ./grafana/provisioning/datasources:/etc/grafana/provisioning/datasources:ro   # Prometheus datasource (task 5)
     depends_on:
       - prometheus
+
+  # Database: chat memory (Day 6). The pgvector image is plain Postgres 18 plus the pgvector extension,
+  # so the same container can store embeddings later.
+  postgres:
+    image: pgvector/pgvector:1.0.0-pg18
+    ports:
+      - "5432:5432"     # the app connects here (application.yml -> spring.datasource.url)
+    environment:
+      # Local-only credentials, the same values as in application.yml. Applied only when the volume is empty.
+      POSTGRES_DB: springai
+      POSTGRES_USER: springai_app
+      POSTGRES_PASSWORD: k7Qm2vXp9Lr4
+    volumes:
+      # Postgres 18 images keep data under /var/lib/postgresql/18/...; mount the parent folder.
+      - postgres-data:/var/lib/postgresql
+
+volumes:
+  # Named volume: survives "docker compose down" and container re-creation, so memory survives restarts.
+  postgres-data:

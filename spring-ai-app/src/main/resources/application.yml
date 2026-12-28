@@ -1,7 +1,20 @@
 spring:
   application:
     name: spring-ai-app
+  datasource:
+    # Postgres from infra/docker-compose.yml. Local-only credentials, the same values as in the compose file.
+    url: jdbc:postgresql://localhost:5432/springai
+    username: springai_app
+    password: k7Qm2vXp9Lr4
   ai:
+    chat:
+      memory:
+        repository:
+          jdbc:
+            # Run Spring AI's schema script (schema-postgresql.sql in the jar) on every start.
+            # Default is "embedded" (H2/HSQL only), so Postgres needs "always".
+            # The script uses CREATE ... IF NOT EXISTS, so re-running it keeps existing rows.
+            initialize-schema: always
     openai:
       # Read from the OPENAI_API_KEY env var. Never put a real key in this file.
       api-key: ${OPENAI_API_KEY}
@@ -9,6 +22,19 @@ spring:
       # The same default could be set here instead:
       # chat:
       #   model: gpt-4.1-mini
+
+app:
+  docker-model:
+    # Local model for summarizing old chat messages (memory package). Docker Model Runner, host-side TCP.
+    # It speaks the OpenAI API under /engines/v1, so the OpenAI Java client works with it.
+    base-url: http://localhost:12434/engines/v1
+    # Pull first: docker model pull ai/llama3.2   (list: docker model ls)
+    model: ai/llama3.2
+    # Low: a summary should repeat facts, not invent them.
+    temperature: 0.3
+    # Fail fast so the OpenAI fallback takes over quickly: one call at most 20 s, one retry.
+    timeout: 20s
+    max-retries: 1
 
 management:
   endpoints:

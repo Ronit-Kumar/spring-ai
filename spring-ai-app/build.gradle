@@ -8,6 +8,17 @@ description = 'spring-ai-app: the main Spring Boot application (chat API, adviso
 dependencies {
 	// Spring AI + OpenAI: ChatClient/ChatModel plus OpenAI auto-configuration (spring.ai.openai.* properties)
 	implementation 'org.springframework.ai:spring-ai-starter-model-openai'
+	// Chat memory stored in a database: JdbcChatMemoryRepository + ChatMemory auto-configuration
+	// (brings spring-boot-starter-jdbc, so a DataSource is now expected)
+	implementation 'org.springframework.ai:spring-ai-starter-model-chat-memory-repository-jdbc'
+	// PostgreSQL JDBC driver: needed only at runtime (code talks to JDBC interfaces, never to driver classes)
+	runtimeOnly 'org.postgresql:postgresql'
+	// RAG building blocks: RetrievalAugmentationAdvisor and its query/retrieval/augmentation pieces (no auto-configuration)
+	implementation 'org.springframework.ai:spring-ai-rag'
+	// QuestionAnswerAdvisor: simple RAG advisor that searches a VectorStore and adds the hits to the prompt
+	implementation 'org.springframework.ai:spring-ai-vector-store-advisor'
+	// PgVectorStore + auto-configuration: stores/searches embeddings in Postgres (needs the pgvector extension)
+	implementation 'org.springframework.ai:spring-ai-starter-vector-store-pgvector'
 
 	implementation 'org.springframework.boot:spring-boot-starter-actuator'
 	implementation 'org.springframework.boot:spring-boot-starter-validation'
